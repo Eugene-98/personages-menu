@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+.openai/
+.sites*/
+menu-backups/
+*.zip
+*.tar.gz
+.DS_Store

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#752a32"><meta name="description" content="Меню кинобара «Персонажи»: закуски, горячее и десерты. Составы и цены в BYN.">
+<title>Персонажи · Меню</title>
+<link rel="stylesheet" href="style.css?v=20261203-menu3">
+</head>
+<body>
+<header class="masthead"><a class="brand" href="#" aria-label="Персонажи, начало страницы"><span class="brand-wordmark">PERSONAGES</span><span>cinema bar · Минск</span></a><button id="original" class="text-button">Бумажное меню <span>↗</span></button></header>
+<main>
+<section class="hero"><div class="hero-copy"><p class="eyebrow">В главной роли — вкус</p><h1>У каждого блюда<br>своя история<span>.</span></h1><p class="intro">Французский акцент, любимые сочетания<br class="desktop"> и хороший повод задержаться.</p><a href="#menu" class="hero-link">Выбрать свою роль <span>↓</span></a></div><div class="poster" aria-hidden="true"><div class="poster-top">PERSONAGES PICTURES PRESENTS</div><div class="poster-title">BON<br><i>APPÉTIT</i></div><div class="poster-rule"></div><div class="poster-bottom">КИНО. ВКУС. ПЕРСОНАЖИ.</div><div class="seal">МЕНЮ<br><b>À LA CARTE</b></div></div><div class="hero-foot"><span>ХОРОШЕЕ КИНО НАЧИНАЕТСЯ С ПРЕДВКУШЕНИЯ</span><span>01 / МЕНЮ</span></div></section>
+<section id="menu" class="menu-section"><div class="section-heading"><div><p class="eyebrow">К столу, пожалуйста</p><h2>Меню кухни</h2></div><span class="currency">Все цены в BYN</span></div>
+<div class="menu-controls"><nav id="categories" aria-label="Категории меню"></nav><label class="search"><span aria-hidden="true">⌕</span><input type="search" id="search" placeholder="Найти блюдо" aria-label="Найти блюдо"></label></div>
+<div class="menu-meta"><span id="count" aria-live="polite"></span><span>Нажмите на блюдо, чтобы узнать больше ↗</span></div><div id="dishes" class="dishes"></div><p id="empty" hidden>Ничего не нашлось. Попробуйте другое название или состав.</p>
+<aside class="allergy"><span class="allergy-symbol" aria-hidden="true">✳</span><div><h3>Важная деталь к вашему заказу</h3><p>Пожалуйста, сообщите сотруднику о пищевых аллергиях до заказа.</p></div></aside>
+<div class="coming"><p>Следующий кадр</p><h3>Фотографии и КБЖУ</h3><span>Добавим фотографии блюд и пищевую ценность по техкартам.<br>Пока здесь — названия, составы, граммовки и цены из актуального меню.</span></div>
+</section></main>
+<footer><a class="brand" href="#"><span class="brand-wordmark">PERSONAGES</span><span>cinema bar</span></a><p>Кино со вкусом. Вкус с характером.</p><a href="#menu">Вернуться к меню ↑</a></footer>
+<dialog id="detail"><button class="close" aria-label="Закрыть">×</button><div id="detail-content"></div></dialog>
+<dialog id="paper"><button class="close" aria-label="Закрыть">×</button><img src="menu-original.jpeg?v=20261203-menu3" alt="Фотография актуального бумажного меню Персонажей"><p>Оригинал меню</p></dialog>
+<script src="app.js?v=20261203-menu3"></script>
+</body></html>
