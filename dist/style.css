@@ -27,3 +27,26 @@
 .nutrition .nutrition-note{font-size:14px;line-height:1.7;margin:12px 0;color:var(--muted)}
 .nutrition .nutrition-disclaimer{font-size:13px;line-height:1.7;margin:18px 0 0;color:var(--muted)}
 @media(max-width:420px){.macro-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.macro-item dt{font-size:13px}}
+
+/* Opening title sequence: native scroll, no gesture interception. */
+.logo-intro{height:100vh;height:100svh;background:var(--red)}
+.intro-scene{position:relative;height:100%;width:100%;display:grid;place-items:center;background:var(--red);color:#ffdd85;overflow:hidden}
+.motion-ready .intro-scene{position:fixed;inset:0;height:100vh;height:100svh;z-index:20;opacity:var(--scene-opacity,1);will-change:opacity}
+.intro-lockup{text-align:center;width:min(78vw,720px);transform:scale(var(--intro-scale,1));opacity:var(--logo-opacity,1);will-change:transform,opacity}
+.intro-logo{display:block;width:100%;height:auto}.intro-lockup p{font:18px Georgia,serif;letter-spacing:4px;margin:24px 0 0}
+.scroll-hint{position:absolute;bottom:max(36px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;font-size:14px;letter-spacing:1px;padding:12px 24px;opacity:var(--hint-opacity,1);white-space:nowrap}
+.scroll-track{display:block;width:1px;height:40px;background:#ffdd8540;position:relative;overflow:hidden}.scroll-track:after{content:'';position:absolute;top:-18px;width:1px;height:18px;background:#ffdd85;animation:scroll-cue 1.8s ease-in-out infinite}
+.intro-scene.intro-finished{visibility:hidden;pointer-events:none}
+@keyframes scroll-cue{to{transform:translateY(60px)}}
+/* Clear controls and ingredient comparisons. */
+body{font-size:16px}.hero-link{border:1px solid #f4ead5;border-radius:30px;background:#f4ead5;color:var(--red);font-size:14px;font-weight:700;padding:15px 25px;min-height:48px;transition:background .2s,transform .2s}.hero-link:hover{background:#ffdd85;transform:translateY(-2px)}
+.hero .intro{font-size:16px}.hero-foot{font-size:10px;line-height:1.6}.text-button{min-height:44px;font-size:14px}.dish-top{font-size:11px;margin-bottom:20px}.dish p{font-size:14px;line-height:1.65;color:#70635b}.dish .dish-subtitle{color:var(--red);font-size:13px;font-weight:600;margin:-3px 0 8px}.dish .ingredients{margin-bottom:20px}.dish-weight{font-size:14px}.card-more{font-size:12px;color:var(--red);border-bottom:1px solid #b9928a;padding:6px 0}.dish-bottom{gap:16px}.allergy-symbol{flex:0 0 32px;width:32px;height:32px;border:1px solid var(--red);border-radius:50%;font:italic 24px Georgia,serif;display:grid;place-items:center}.allergy h3{font-size:14px}.allergy p{font-size:14px}.menu-meta{font-size:12px;line-height:1.6}.search input{font-size:14px}.search-icon{width:16px;height:16px;border:1.5px solid var(--muted);border-radius:50%;position:relative;flex-shrink:0;margin-right:5px}.search-icon:after{content:'';width:7px;height:1.5px;background:var(--muted);position:absolute;right:-5px;bottom:-2px;transform:rotate(45deg)}
+.close{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:#eee7db}.close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+dialog{border-radius:18px;box-shadow:0 24px 100px #26121840}dialog[open]{animation:card-open .32s cubic-bezier(.2,.8,.2,1) both}dialog[open]::backdrop{animation:backdrop-open .3s ease both}dialog.closing{animation:card-close .2s ease both}dialog.closing::backdrop{animation:backdrop-close .2s ease both}
+@keyframes card-open{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes card-close{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(18px) scale(.98)}}
+@keyframes backdrop-open{from{opacity:0}to{opacity:1}}@keyframes backdrop-close{from{opacity:1}to{opacity:0}}
+@media(max-width:600px){.hero .eyebrow{font-size:10px}.hero-foot{font-size:8px}.hero-foot span:first-child{max-width:none}.hero .intro{font-size:15px}.hero-link{margin-top:14px}.masthead .text-button{font-size:12px}.menu-meta{font-size:11px}.intro-lockup p{font-size:14px;letter-spacing:2px}.dish p{font-size:14px}.dish-top{font-size:11px}.currency{font-size:11px}.coming span{font-size:13px}.coming>p{font-size:11px}footer p,footer>a:last-child{font-size:12px}dialog{max-height:88vh;max-height:88svh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.intro-lockup{will-change:auto}}
+
+.motion-ready .intro-scene{pointer-events:none}.scroll-hint{pointer-events:auto}.intro-scrolled .scroll-hint{pointer-events:none;visibility:hidden}
