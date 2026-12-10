@@ -1,4 +1,4 @@
-const categories=[['all','Всё меню'],['starters','Закуски'],['base','Основное'],['salads','Салаты'],['share','К столу'],['desserts','Десерты']];
+const categories=[['all','Всё меню'],['share','К столу'],['starters','Закуски'],['base','Основное'],['salads','Салаты'],['desserts','Десерты']];
 const dishes=[
   {
     "name": "Сицилийские оливки",
