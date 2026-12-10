@@ -102,9 +102,9 @@ html{scroll-padding-top:96px}
   border-radius: 25px;
   background: var(--red);
   pointer-events: none;
-  transition: transform .32s cubic-bezier(.22, 1, .36, 1),
-    width .32s cubic-bezier(.22, 1, .36, 1),
-    height .32s cubic-bezier(.22, 1, .36, 1);
+  transition: transform .45s cubic-bezier(.22, 1, .36, 1),
+    width .45s cubic-bezier(.22, 1, .36, 1),
+    height .45s cubic-bezier(.22, 1, .36, 1);
 }
 
 #categories.has-highlight button {
