@@ -88,3 +88,32 @@ html{scroll-padding-top:96px}
     transform: none;
   }
 }
+
+/* One pill follows the pressed category inside the scrolling navigation. */
+#categories {
+  position: relative;
+  isolation: isolate;
+}
+
+#categories .category-highlight {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 25px;
+  background: var(--red);
+  pointer-events: none;
+  transition: transform .32s cubic-bezier(.22, 1, .36, 1),
+    width .32s cubic-bezier(.22, 1, .36, 1),
+    height .32s cubic-bezier(.22, 1, .36, 1);
+}
+
+#categories.has-highlight button {
+  position: relative;
+  z-index: 1;
+  transition: color .2s, border-color .2s;
+}
+
+#categories.has-highlight button[aria-pressed="true"] {
+  background: transparent;
+  border-color: transparent;
+}

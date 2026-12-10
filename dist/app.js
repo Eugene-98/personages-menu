@@ -622,8 +622,55 @@ const orderedDishes = categoryOrder.flatMap(id => dishes.filter(dish => dish.cat
 
 let active='all';
 const grid=document.querySelector('#dishes'),search=document.querySelector('#search'),detail=document.querySelector('#detail');
-function render(){const query=search.value.trim().toLocaleLowerCase('ru');const rows=orderedDishes.filter(d=>(active==='all'||d.category===active)&&[d.name,d.subtitle||'',d.description,d.note||''].join(' ').toLocaleLowerCase('ru').includes(query));grid.replaceChildren();for(const d of rows){const button=document.createElement('button');button.className='dish';button.setAttribute('aria-label',`${d.name}${d.subtitle?', '+d.subtitle:''}, ${d.price} BYN, подробнее`);const top=document.createElement('div');top.className='dish-top';const cat=document.createElement('span');cat.textContent=categories.find(c=>c[0]===d.category)[1];top.append(cat);if(d.setEligible){const badge=document.createElement('span');badge.className='set-eligible';badge.textContent='В сет 3 за 35 BYN';top.append(badge)}const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.className='ingredients';desc.textContent=ingredientText(d.description||'К общему столу');const bottom=document.createElement('div');bottom.className='dish-bottom';bottom.innerHTML=`<span class="price">${d.price}<small>BYN</small></span><span class="card-more">Подробнее</span>`;const weight=document.createElement('span');weight.className='dish-weight';weight.textContent=d.weight?`${d.weight} г`:'Вес зависит от выбранных позиций';button.append(top,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const subtitle=document.createElement('p');subtitle.className='dish-subtitle';subtitle.textContent=d.subtitle;button.append(subtitle)}button.append(desc,weight,nutritionPreview(d),bottom);button.onclick=()=>openDish(d);grid.append(button)}document.querySelector('#count').textContent=`Позиций: ${rows.length}`;document.querySelector('#empty').hidden=rows.length!==0;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===active)));scheduleDishFocus()}
-for(const [id,name] of categories){const b=document.createElement('button');b.textContent=name;b.dataset.category=id;b.onclick=()=>{active=id;render()};document.querySelector('#categories').append(b)}
+function render(){const query=search.value.trim().toLocaleLowerCase('ru');const rows=orderedDishes.filter(d=>(active==='all'||d.category===active)&&[d.name,d.subtitle||'',d.description,d.note||''].join(' ').toLocaleLowerCase('ru').includes(query));grid.replaceChildren();for(const d of rows){const button=document.createElement('button');button.className='dish';button.setAttribute('aria-label',`${d.name}${d.subtitle?', '+d.subtitle:''}, ${d.price} BYN, подробнее`);const top=document.createElement('div');top.className='dish-top';const cat=document.createElement('span');cat.textContent=categories.find(c=>c[0]===d.category)[1];top.append(cat);if(d.setEligible){const badge=document.createElement('span');badge.className='set-eligible';badge.textContent='В сет 3 за 35 BYN';top.append(badge)}const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.className='ingredients';desc.textContent=ingredientText(d.description||'К общему столу');const bottom=document.createElement('div');bottom.className='dish-bottom';bottom.innerHTML=`<span class="price">${d.price}<small>BYN</small></span><span class="card-more">Подробнее</span>`;const weight=document.createElement('span');weight.className='dish-weight';weight.textContent=d.weight?`${d.weight} г`:'Вес зависит от выбранных позиций';button.append(top,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const subtitle=document.createElement('p');subtitle.className='dish-subtitle';subtitle.textContent=d.subtitle;button.append(subtitle)}button.append(desc,weight,nutritionPreview(d),bottom);button.onclick=()=>openDish(d);grid.append(button)}document.querySelector('#count').textContent=`Позиций: ${rows.length}`;document.querySelector('#empty').hidden=rows.length!==0;scheduleDishFocus()}
+const categoryNav = document.querySelector('#categories');
+const categoryHighlight = document.createElement('span');
+categoryHighlight.className = 'category-highlight';
+categoryHighlight.setAttribute('aria-hidden', 'true');
+categoryNav.append(categoryHighlight);
+
+const categoryButtons = new Map(categories.map(([id, name]) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = name;
+  button.dataset.category = id;
+  button.setAttribute('aria-pressed', String(id === active));
+  button.addEventListener('click', () => {
+    if (active === id) return;
+    categoryButtons.get(active).setAttribute('aria-pressed', 'false');
+    active = id;
+    button.setAttribute('aria-pressed', 'true');
+    positionCategoryHighlight();
+    render();
+
+    const left = button.offsetLeft;
+    const right = left + button.offsetWidth;
+    const visibleLeft = categoryNav.scrollLeft;
+    const visibleRight = visibleLeft + categoryNav.clientWidth;
+    if (left < visibleLeft || right > visibleRight) {
+      categoryNav.scrollTo({
+        left: left < visibleLeft ? left : right - categoryNav.clientWidth,
+        behavior: reducedMotion.matches ? 'instant' : 'smooth',
+      });
+    }
+  });
+  categoryNav.append(button);
+  return [id, button];
+}));
+
+function positionCategoryHighlight() {
+  const selected = categoryButtons.get(active);
+  categoryHighlight.style.transform = `translate(${selected.offsetLeft}px, ${selected.offsetTop}px)`;
+  categoryHighlight.style.width = `${selected.offsetWidth}px`;
+  categoryHighlight.style.height = `${selected.offsetHeight}px`;
+}
+
+positionCategoryHighlight();
+categoryNav.classList.add('has-highlight');
+const categoryResize = new ResizeObserver(positionCategoryHighlight);
+categoryResize.observe(categoryNav);
+categoryButtons.forEach(button => categoryResize.observe(button));
+
 function openDish(d){const host=document.querySelector('#detail-content');host.replaceChildren();const cat=document.createElement('p');cat.className='eyebrow';cat.textContent=categories.find(c=>c[0]===d.category)[1];const title=document.createElement('h2');title.id='detail-title';title.textContent=d.name;host.append(cat,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const sub=document.createElement('p');sub.textContent=d.subtitle;host.append(sub)}const desc=document.createElement('p');desc.className='description';desc.textContent=ingredientText(d.description||'Подробный состав уточните у сотрудника');const price=document.createElement('span');price.className='price';price.textContent=`${d.price} BYN`;const weight=document.createElement('p');weight.className='dish-weight detail-weight';weight.textContent=d.weight?`Выход порции: ${d.weight} г`:'Выход зависит от выбранных позиций';host.append(desc,weight,price);if(d.note){const note=document.createElement('p');note.className='description';note.textContent=d.note;host.append(note)}const photo=document.createElement('div');photo.className='photo-pending';photo.textContent='Фотография блюда скоро появится';host.append(photo,nutritionDetails(d));showDialog(detail)}
 function ingredientText(text) {
   return text.trim().replace(/[.。]+$/, '') + '.';
