@@ -74,3 +74,15 @@ html{scroll-padding-top:96px}
 .header-menu-button:hover {
   color: var(--paper);
 }
+
+/* Scale without changing the order or layout of the menu. */
+@media (prefers-reduced-motion: no-preference) {
+  .dish {
+    transition: transform .2s, border-color .2s, scale .28s ease-out;
+  }
+
+  .dishes.is-scrolling-down > .dish {
+    scale: 1.018;
+    transition-duration: .2s, .2s, .16s;
+  }
+}

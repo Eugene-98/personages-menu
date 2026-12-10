@@ -682,6 +682,32 @@ window.addEventListener('pageshow', scheduleIntro);
 reducedMotion.addEventListener('change', scheduleIntro);
 updateIntro();
 
+// Give the menu cards a small pulse while the page moves down.
+let previousMenuScroll = Math.max(0, window.scrollY);
+let menuScrollTimer;
+function resetMenuScale() {
+  clearTimeout(menuScrollTimer);
+  grid.classList.remove('is-scrolling-down');
+}
+window.addEventListener('scroll', () => {
+  const scrollY = Math.max(0, window.scrollY);
+  const scrollingDown = scrollY > previousMenuScroll;
+  previousMenuScroll = scrollY;
+
+  if (!scrollingDown || reducedMotion.matches) {
+    resetMenuScale();
+    return;
+  }
+  if (!grid.classList.contains('is-scrolling-down')) {
+    const bounds = grid.getBoundingClientRect();
+    if (bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
+    grid.classList.add('is-scrolling-down');
+  }
+  clearTimeout(menuScrollTimer);
+  menuScrollTimer = setTimeout(resetMenuScale, 150);
+}, { passive: true });
+reducedMotion.addEventListener('change', resetMenuScale);
+
 
 function nutritionElement(tag, className, text) {
   const element = document.createElement(tag);
