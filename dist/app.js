@@ -121,10 +121,10 @@ const dishes=[
     }
   },
   {
-    "name": "Любые 3 позиции из To share",
+    "name": "Сет «К столу»",
     "category": "share",
     "price": 35,
-    "description": "Сет из трёх позиций на выбор.",
+    "description": "Три позиции на выбор с отметкой «В сет 3 за 35 BYN».",
     "note": "Выберите три позиции из списка: сицилийские оливки; бри, пармезан, джем; хамон утиный; вяленые томаты; корнишоны, луковички; артишоки.",
     "isSet": true,
     "nutritionPending": "КБЖУ сета зависят от выбранных трёх закусок."
@@ -294,51 +294,54 @@ const dishes=[
     }
   },
   {
-    "name": "Toast ростбиф | креветка",
+    "name": "Тост с ростбифом",
     "category": "base",
     "price": 32,
     "weight": 180,
     "description": "Ростбиф, багет, тоннато, битый огурец, дрессинг горчица, каперсы, оливковое масло.",
-    "nutritionVariants": [
-      {
-        "label": "С ростбифом",
-        "sourceName": "Тост с ростбифом",
-        "sourceRow": 8,
-        "sourceWeight": 180,
-        "portion": {
-          "kcal": 526.7934114346375,
-          "protein": 26.934311709819564,
-          "fat": 35.632678650946104,
-          "carbs": 24.625492120261647
-        },
-        "per100": {
-          "kcal": 292.6630063525764,
-          "protein": 14.963506505455312,
-          "fat": 19.795932583858946,
-          "carbs": 13.680828955700916
-        },
-        "preliminary": true
+    "nutrition": {
+      "sourceName": "Тост с ростбифом",
+      "sourceRow": 8,
+      "sourceWeight": 180,
+      "portion": {
+        "kcal": 526.7934114346375,
+        "protein": 26.934311709819564,
+        "fat": 35.632678650946104,
+        "carbs": 24.625492120261647
       },
-      {
-        "label": "С креветкой",
-        "sourceName": "Тост с креветкой",
-        "sourceRow": 21,
-        "sourceWeight": 150,
-        "portion": {
-          "kcal": 322.9487685774947,
-          "protein": 21.836477526146098,
-          "fat": 14.970959263191006,
-          "carbs": 24.536754875363684
-        },
-        "per100": {
-          "kcal": 215.29917905166315,
-          "protein": 14.5576516840974,
-          "fat": 9.980639508794003,
-          "carbs": 16.35783658357579
-        },
-        "preliminary": true
-      }
-    ]
+      "per100": {
+        "kcal": 292.6630063525764,
+        "protein": 14.963506505455312,
+        "fat": 19.795932583858946,
+        "carbs": 13.680828955700916
+      },
+      "preliminary": true
+    }
+  },
+  {
+    "name": "Тост с креветкой",
+    "category": "base",
+    "price": 32,
+    "weight": 180,
+    "description": "Креветка, багет, тоннато, битый огурец, дрессинг горчица, каперсы, оливковое масло.",
+    "nutrition": {
+      "sourceName": "Тост с креветкой",
+      "sourceRow": 21,
+      "sourceWeight": 150,
+      "portion": {
+        "kcal": 322.9487685774947,
+        "protein": 21.836477526146098,
+        "fat": 14.970959263191006,
+        "carbs": 24.536754875363684
+      },
+      "per100": {
+        "kcal": 215.29917905166315,
+        "protein": 14.5576516840974,
+        "fat": 9.980639508794003,
+        "carbs": 16.35783658357579
+      },
+      "preliminary": true
+    }
   },
   {
     "name": "Toast с тунцом конфи",
@@ -613,9 +616,13 @@ const dishes=[
     }
   }
 ];
+// The full menu follows the same category order as the tabs.
+const categoryOrder = categories.slice(1).map(([id]) => id);
+const orderedDishes = categoryOrder.flatMap(id => dishes.filter(dish => dish.category === id));
+
 let active='all';
 const grid=document.querySelector('#dishes'),search=document.querySelector('#search'),detail=document.querySelector('#detail');
-function render(){const query=search.value.trim().toLocaleLowerCase('ru');const rows=dishes.map((dish,id)=>({...dish,id})).filter(d=>(active==='all'||d.category===active)&&[d.name,d.subtitle||'',d.description,d.note||''].join(' ').toLocaleLowerCase('ru').includes(query));grid.replaceChildren();for(const d of rows){const button=document.createElement('button');button.className='dish';button.setAttribute('aria-label',`${d.name}${d.subtitle?', '+d.subtitle:''}, ${d.price} BYN, подробнее`);const top=document.createElement('div');top.className='dish-top';const cat=document.createElement('span');cat.textContent=categories.find(c=>c[0]===d.category)[1];top.append(cat);if(d.setEligible){const badge=document.createElement('span');badge.className='set-eligible';badge.textContent='В сет 3 за 35 BYN';top.append(badge)}const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.className='ingredients';desc.textContent=ingredientText(d.description||'К общему столу');const bottom=document.createElement('div');bottom.className='dish-bottom';bottom.innerHTML=`<span class="price">${d.price}<small>BYN</small></span><span class="card-more">Подробнее</span>`;const weight=document.createElement('span');weight.className='dish-weight';weight.textContent=d.weight?`${d.weight} г`:'Вес зависит от выбранных позиций';button.append(top,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const subtitle=document.createElement('p');subtitle.className='dish-subtitle';subtitle.textContent=d.subtitle;button.append(subtitle)}button.append(desc,weight,nutritionPreview(d),bottom);button.onclick=()=>openDish(d);grid.append(button)}document.querySelector('#count').textContent=`Позиций: ${rows.length}`;document.querySelector('#empty').hidden=rows.length!==0;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===active)))}
+function render(){const query=search.value.trim().toLocaleLowerCase('ru');const rows=orderedDishes.filter(d=>(active==='all'||d.category===active)&&[d.name,d.subtitle||'',d.description,d.note||''].join(' ').toLocaleLowerCase('ru').includes(query));grid.replaceChildren();for(const d of rows){const button=document.createElement('button');button.className='dish';button.setAttribute('aria-label',`${d.name}${d.subtitle?', '+d.subtitle:''}, ${d.price} BYN, подробнее`);const top=document.createElement('div');top.className='dish-top';const cat=document.createElement('span');cat.textContent=categories.find(c=>c[0]===d.category)[1];top.append(cat);if(d.setEligible){const badge=document.createElement('span');badge.className='set-eligible';badge.textContent='В сет 3 за 35 BYN';top.append(badge)}const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.className='ingredients';desc.textContent=ingredientText(d.description||'К общему столу');const bottom=document.createElement('div');bottom.className='dish-bottom';bottom.innerHTML=`<span class="price">${d.price}<small>BYN</small></span><span class="card-more">Подробнее</span>`;const weight=document.createElement('span');weight.className='dish-weight';weight.textContent=d.weight?`${d.weight} г`:'Вес зависит от выбранных позиций';button.append(top,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const subtitle=document.createElement('p');subtitle.className='dish-subtitle';subtitle.textContent=d.subtitle;button.append(subtitle)}button.append(desc,weight,nutritionPreview(d),bottom);button.onclick=()=>openDish(d);grid.append(button)}document.querySelector('#count').textContent=`Позиций: ${rows.length}`;document.querySelector('#empty').hidden=rows.length!==0;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===active)))}
 for(const [id,name] of categories){const b=document.createElement('button');b.textContent=name;b.dataset.category=id;b.onclick=()=>{active=id;render()};document.querySelector('#categories').append(b)}
 function openDish(d){const host=document.querySelector('#detail-content');host.replaceChildren();const cat=document.createElement('p');cat.className='eyebrow';cat.textContent=categories.find(c=>c[0]===d.category)[1];const title=document.createElement('h2');title.id='detail-title';title.textContent=d.name;host.append(cat,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const sub=document.createElement('p');sub.textContent=d.subtitle;host.append(sub)}const desc=document.createElement('p');desc.className='description';desc.textContent=ingredientText(d.description||'Подробный состав уточните у сотрудника');const price=document.createElement('span');price.className='price';price.textContent=`${d.price} BYN`;const weight=document.createElement('p');weight.className='dish-weight detail-weight';weight.textContent=d.weight?`Выход порции: ${d.weight} г`:'Выход зависит от выбранных позиций';host.append(desc,weight,price);if(d.note){const note=document.createElement('p');note.className='description';note.textContent=d.note;host.append(note)}const photo=document.createElement('div');photo.className='photo-pending';photo.textContent='Фотография блюда скоро появится';host.append(photo,nutritionDetails(d));showDialog(detail)}
 function ingredientText(text) {
@@ -693,10 +700,6 @@ function nutritionBasis(dish, nutrition) {
 
 function nutritionPreview(dish) {
   const preview = nutritionElement('div', 'nutrition-preview');
-  if (dish.nutritionVariants) {
-    preview.append(nutritionElement('span', 'nutrition-preview-label', 'КБЖУ — отдельно для ростбифа и креветки'));
-    return preview;
-  }
   if (!dish.nutrition) {
     preview.append(nutritionElement('span', 'nutrition-preview-label', dish.isSet ? 'КБЖУ зависят от выбора закусок' : 'КБЖУ уточняются'));
     return preview;
@@ -715,24 +718,22 @@ function nutritionDetails(dish) {
   const section = nutritionElement('section', 'nutrition');
   section.setAttribute('aria-label', 'Пищевая ценность');
   section.append(nutritionElement('h3', 'nutrition-title', 'Пищевая ценность'));
-  const entries = dish.nutritionVariants || (dish.nutrition ? [dish.nutrition] : []);
-  if (!entries.length) {
+  if (!dish.nutrition) {
     section.append(nutritionElement('p', 'nutrition-note', dish.nutritionPending || 'КБЖУ уточняются.'));
     return section;
   }
-  entries.forEach(entry => section.append(nutritionPanel(dish, entry)));
+  section.append(nutritionPanel(dish, dish.nutrition));
   section.append(nutritionElement('p', 'nutrition-disclaimer', 'Значения рассчитаны по техкартам и носят ориентировочный характер.'));
   return section;
 }
 
 function nutritionPanel(dish, entry) {
   const panel = nutritionElement('div', 'nutrition-panel');
-  if (entry.label) panel.append(nutritionElement('h4', 'nutrition-variant', entry.label));
   const sameWeight = dish.weight === entry.sourceWeight;
   let basis = nutritionBasis(dish, entry);
   const controls = nutritionElement('div', 'nutrition-controls');
   controls.setAttribute('role', 'group');
-  controls.setAttribute('aria-label', `База КБЖУ${entry.label ? ': ' + entry.label : ''}`);
+  controls.setAttribute('aria-label', 'База КБЖУ');
   const buttons = [];
   (sameWeight ? ['portion', 'per100'] : ['per100']).forEach(option => {
     const button = nutritionElement('button', 'nutrition-basis', option === 'portion' ? 'На порцию' : 'На 100 г');
