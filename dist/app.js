@@ -622,7 +622,7 @@ const orderedDishes = categoryOrder.flatMap(id => dishes.filter(dish => dish.cat
 
 let active='all';
 const grid=document.querySelector('#dishes'),search=document.querySelector('#search'),detail=document.querySelector('#detail');
-function render(){const query=search.value.trim().toLocaleLowerCase('ru');const rows=orderedDishes.filter(d=>(active==='all'||d.category===active)&&[d.name,d.subtitle||'',d.description,d.note||''].join(' ').toLocaleLowerCase('ru').includes(query));grid.replaceChildren();for(const d of rows){const button=document.createElement('button');button.className='dish';button.setAttribute('aria-label',`${d.name}${d.subtitle?', '+d.subtitle:''}, ${d.price} BYN, подробнее`);const top=document.createElement('div');top.className='dish-top';const cat=document.createElement('span');cat.textContent=categories.find(c=>c[0]===d.category)[1];top.append(cat);if(d.setEligible){const badge=document.createElement('span');badge.className='set-eligible';badge.textContent='В сет 3 за 35 BYN';top.append(badge)}const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.className='ingredients';desc.textContent=ingredientText(d.description||'К общему столу');const bottom=document.createElement('div');bottom.className='dish-bottom';bottom.innerHTML=`<span class="price">${d.price}<small>BYN</small></span><span class="card-more">Подробнее</span>`;const weight=document.createElement('span');weight.className='dish-weight';weight.textContent=d.weight?`${d.weight} г`:'Вес зависит от выбранных позиций';button.append(top,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const subtitle=document.createElement('p');subtitle.className='dish-subtitle';subtitle.textContent=d.subtitle;button.append(subtitle)}button.append(desc,weight,nutritionPreview(d),bottom);button.onclick=()=>openDish(d);grid.append(button)}document.querySelector('#count').textContent=`Позиций: ${rows.length}`;document.querySelector('#empty').hidden=rows.length!==0;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===active)))}
+function render(){const query=search.value.trim().toLocaleLowerCase('ru');const rows=orderedDishes.filter(d=>(active==='all'||d.category===active)&&[d.name,d.subtitle||'',d.description,d.note||''].join(' ').toLocaleLowerCase('ru').includes(query));grid.replaceChildren();for(const d of rows){const button=document.createElement('button');button.className='dish';button.setAttribute('aria-label',`${d.name}${d.subtitle?', '+d.subtitle:''}, ${d.price} BYN, подробнее`);const top=document.createElement('div');top.className='dish-top';const cat=document.createElement('span');cat.textContent=categories.find(c=>c[0]===d.category)[1];top.append(cat);if(d.setEligible){const badge=document.createElement('span');badge.className='set-eligible';badge.textContent='В сет 3 за 35 BYN';top.append(badge)}const title=document.createElement('h3');title.textContent=d.name;const desc=document.createElement('p');desc.className='ingredients';desc.textContent=ingredientText(d.description||'К общему столу');const bottom=document.createElement('div');bottom.className='dish-bottom';bottom.innerHTML=`<span class="price">${d.price}<small>BYN</small></span><span class="card-more">Подробнее</span>`;const weight=document.createElement('span');weight.className='dish-weight';weight.textContent=d.weight?`${d.weight} г`:'Вес зависит от выбранных позиций';button.append(top,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const subtitle=document.createElement('p');subtitle.className='dish-subtitle';subtitle.textContent=d.subtitle;button.append(subtitle)}button.append(desc,weight,nutritionPreview(d),bottom);button.onclick=()=>openDish(d);grid.append(button)}document.querySelector('#count').textContent=`Позиций: ${rows.length}`;document.querySelector('#empty').hidden=rows.length!==0;document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.category===active)));scheduleDishFocus()}
 for(const [id,name] of categories){const b=document.createElement('button');b.textContent=name;b.dataset.category=id;b.onclick=()=>{active=id;render()};document.querySelector('#categories').append(b)}
 function openDish(d){const host=document.querySelector('#detail-content');host.replaceChildren();const cat=document.createElement('p');cat.className='eyebrow';cat.textContent=categories.find(c=>c[0]===d.category)[1];const title=document.createElement('h2');title.id='detail-title';title.textContent=d.name;host.append(cat,title);if(d.subtitle && !d.description?.startsWith(d.subtitle)){const sub=document.createElement('p');sub.textContent=d.subtitle;host.append(sub)}const desc=document.createElement('p');desc.className='description';desc.textContent=ingredientText(d.description||'Подробный состав уточните у сотрудника');const price=document.createElement('span');price.className='price';price.textContent=`${d.price} BYN`;const weight=document.createElement('p');weight.className='dish-weight detail-weight';weight.textContent=d.weight?`Выход порции: ${d.weight} г`:'Выход зависит от выбранных позиций';host.append(desc,weight,price);if(d.note){const note=document.createElement('p');note.className='description';note.textContent=d.note;host.append(note)}const photo=document.createElement('div');photo.className='photo-pending';photo.textContent='Фотография блюда скоро появится';host.append(photo,nutritionDetails(d));showDialog(detail)}
 function ingredientText(text) {
@@ -654,7 +654,6 @@ document.querySelectorAll('dialog').forEach(dialog => {
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDialog(dialog);
   });
 });
-render();
 
 // Native page scrolling drives the opening scene; touch gestures stay native.
 const introSection = document.querySelector('.logo-intro');
@@ -682,32 +681,49 @@ window.addEventListener('pageshow', scheduleIntro);
 reducedMotion.addEventListener('change', scheduleIntro);
 updateIntro();
 
-// Give the menu cards a small pulse while the page moves down.
-let previousMenuScroll = Math.max(0, window.scrollY);
-let menuScrollTimer;
-function resetMenuScale() {
-  clearTimeout(menuScrollTimer);
-  grid.classList.remove('is-scrolling-down');
+// Highlight the card nearest the middle of the phone screen.
+const mobileMenu = window.matchMedia('(max-width: 600px)');
+let centeredDish = null;
+let dishFocusFrame = 0;
+
+function updateDishFocus() {
+  dishFocusFrame = 0;
+  let nextDish = null;
+  if (mobileMenu.matches && !reducedMotion.matches) {
+    const viewportHeight = window.innerHeight;
+    const viewportCenter = viewportHeight / 2;
+    const menuBounds = grid.getBoundingClientRect();
+    let closestDistance = Infinity;
+    if (menuBounds.top < viewportHeight && menuBounds.bottom > 0) {
+      for (const dish of grid.children) {
+        const { top, bottom } = dish.getBoundingClientRect();
+        if (top >= viewportHeight) break;
+        if (bottom <= 0) continue;
+        const distance = Math.abs((top + bottom) / 2 - viewportCenter);
+        if (distance < closestDistance) {
+          closestDistance = distance;
+          nextDish = dish;
+        }
+      }
+    }
+  }
+
+  if (nextDish === centeredDish) return;
+  centeredDish?.classList.remove('dish-centered');
+  nextDish?.classList.add('dish-centered');
+  centeredDish = nextDish;
 }
-window.addEventListener('scroll', () => {
-  const scrollY = Math.max(0, window.scrollY);
-  const scrollingDown = scrollY > previousMenuScroll;
-  previousMenuScroll = scrollY;
 
-  if (!scrollingDown || reducedMotion.matches) {
-    resetMenuScale();
-    return;
-  }
-  if (!grid.classList.contains('is-scrolling-down')) {
-    const bounds = grid.getBoundingClientRect();
-    if (bounds.top >= window.innerHeight || bounds.bottom <= 0) return;
-    grid.classList.add('is-scrolling-down');
-  }
-  clearTimeout(menuScrollTimer);
-  menuScrollTimer = setTimeout(resetMenuScale, 150);
-}, { passive: true });
-reducedMotion.addEventListener('change', resetMenuScale);
+function scheduleDishFocus() {
+  if (!dishFocusFrame) dishFocusFrame = requestAnimationFrame(updateDishFocus);
+}
 
+window.addEventListener('scroll', scheduleDishFocus, { passive: true });
+window.addEventListener('resize', scheduleDishFocus);
+window.addEventListener('pageshow', scheduleDishFocus);
+mobileMenu.addEventListener('change', scheduleDishFocus);
+reducedMotion.addEventListener('change', scheduleDishFocus);
+render();
 
 function nutritionElement(tag, className, text) {
   const element = document.createElement(tag);
